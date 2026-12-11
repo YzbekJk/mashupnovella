@@ -2,166 +2,313 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>СНГ МЕШАПЕРЫ НОВЕЛЛА</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Слива кликер</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-html,body{height:100%;background:#0c0a10;color:#f4eefc;font:17px/1.45 system-ui,sans-serif}
-#game{position:relative;max-width:560px;height:100%;height:100dvh;margin:0 auto;overflow:hidden;cursor:pointer}
-#bg,#snow{position:absolute;inset:0}
-#snow{pointer-events:none;opacity:.5;background-image:radial-gradient(#fff 1.5px,transparent 2px),radial-gradient(#fff 1px,transparent 1.5px);background-size:97px 113px,61px 71px;animation:snow 9s linear infinite;display:none}
-@keyframes snow{to{background-position:0 678px,61px 710px}}
-.room{background:linear-gradient(#4a3a5c 0 68%,#2a1f33 68%)}
-.hall{background:repeating-linear-gradient(90deg,#8d8493 0 26px,#9b93a1 26px 52px)}
-.kitchen{background:conic-gradient(#d8c9a8 25%,#b9a57f 0 50%,#d8c9a8 0 75%,#b9a57f 0) 0 0/64px 64px}
-.wardrobe{background:repeating-linear-gradient(90deg,#3b2a20 0 44px,#2b1e17 44px 48px)}
-.yard{background:linear-gradient(#273b63,#6d83ad 68%,#e8eef7 68%)}
-.night{background:radial-gradient(circle at 25% 15%,#ffd36b55,transparent 30%),radial-gradient(circle at 75% 25%,#ff6ba855,transparent 25%),linear-gradient(#0b1030,#2a2160)}
-.wedding{background:#6f6675 url(img/wedding.webp?v=11) center 20px/100% auto no-repeat}
-.beach{background:radial-gradient(circle at 80% 14%,#fff6b0 0 34px,transparent 36px),linear-gradient(#69c8f2 0 45%,#1fb5c0 45% 62%,#f3dfa8 62%)}
-.reef{background:radial-gradient(ellipse at 12% 72%,#ff7a8a 0 40px,transparent 42px),radial-gradient(ellipse at 88% 70%,#ffb04d 0 55px,transparent 57px),linear-gradient(#2fb8d6,#0b3f6b)}
-.bungalow{background:linear-gradient(#69c8f2,#1fb5c0) 50% 22%/62% 30% no-repeat,repeating-linear-gradient(#a9773f 0 30px,#8f6232 30px 34px)}
-.sunset{background:radial-gradient(circle at 50% 46%,#ffe27a 0 48px,transparent 50px),linear-gradient(#5b3a86,#ff6f61 38%,#ffb25b 50%,#2d5f8f 50% 66%,#caa36b 66%)}
-#chars{position:absolute;inset:0 0 190px;display:flex;align-items:flex-end;justify-content:center}
-#chars img{min-width:0;flex:0 1 auto;max-width:50%;max-height:78%;object-fit:contain;object-position:bottom;transition:filter .2s,transform .2s;pointer-events:none}
-#chars #c_niki{max-width:60%;max-height:92%}
-#chars.three img,#chars.four img,#chars.three #c_niki{max-width:34%}
-#chars img.dim{filter:brightness(.55)}
-#chars img.talk{transform:translateY(-8px)}
-#box{position:absolute;left:10px;right:10px;bottom:10px;min-height:170px;padding:16px 18px;background:#15101ded;border:2px solid #6d558f;border-radius:14px}
-#name{font-weight:700;margin-bottom:6px;min-height:1.45em}
-#next{position:absolute;right:16px;bottom:8px;opacity:.6}
-#choices{position:absolute;inset:0 0 190px;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:20px}
-#choices:empty{display:none}
-button{font:inherit;color:inherit;background:#241a33f2;border:2px solid #8d6fb8;border-radius:12px;padding:12px 14px;cursor:pointer}
-button:active,button:focus-visible{background:#4a3370}
-@media(hover:hover){button:hover{background:#4a3370}}
-#ver{opacity:.6;font-size:.85rem}
-#menu{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:24px;text-align:center;background:#0c0a10e0;cursor:default}
-#menu[hidden]{display:none}
-#menu h1{font-size:2rem;line-height:1.15}
-#menu button{width:100%;max-width:280px}
-#home{position:absolute;top:10px;right:10px;z-index:2;padding:4px 12px}
+  :root {
+    --bg1: #1b1033;
+    --bg2: #3a1c5e;
+    --card: rgba(255,255,255,.08);
+    --card-hi: rgba(255,255,255,.14);
+    --text: #f6ecff;
+    --muted: #b9a5d6;
+    --accent: #ffb703;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: linear-gradient(180deg, var(--bg1), var(--bg2));
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    user-select: none; -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  #app {
+    height: 100dvh; max-width: 560px; margin: 0 auto;
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+  }
+  header { text-align: center; padding: 14px 0 4px; }
+  #count { font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+  .label { font-size: 15px; color: var(--muted); margin-top: 2px; }
+  #ps { font-size: 14px; color: var(--accent); margin-top: 6px; font-weight: 600; }
+  main { flex: 1 1 auto; min-height: 150px; display: flex; align-items: center; justify-content: center; }
+  #plum {
+    width: min(52vw, 34dvh, 240px); aspect-ratio: 1;
+    border: 0; background: none; padding: 0; cursor: pointer;
+    transition: transform .08s ease-out;
+    filter: drop-shadow(0 14px 22px rgba(0,0,0,.45));
+  }
+  #plum svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+  #plum.hit { transform: scale(.92); }
+  .float {
+    position: fixed; pointer-events: none; z-index: 10;
+    font-weight: 800; font-size: 24px; color: #fff;
+    text-shadow: 0 2px 6px rgba(0,0,0,.6);
+    animation: floatUp .8s ease-out forwards;
+  }
+  @keyframes floatUp {
+    from { opacity: 1; transform: translate(-50%, -50%); }
+    to   { opacity: 0; transform: translate(-50%, -120px); }
+  }
+  #shop {
+    flex: 0 1 44%; overflow-y: auto; padding: 4px 0 8px;
+    display: flex; flex-direction: column; gap: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .up {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    background: var(--card); color: var(--text);
+    border: 1px solid transparent; border-radius: 14px;
+    padding: 10px 12px; text-align: left; font: inherit; cursor: pointer;
+  }
+  .up:active:not(:disabled) { background: var(--card-hi); }
+  .up:disabled { opacity: .45; cursor: default; }
+  .up.can { border-color: rgba(255,183,3,.55); }
+  .ic { font-size: 28px; width: 38px; text-align: center; flex: none; }
+  .info { flex: 1; min-width: 0; }
+  .name { font-weight: 700; font-size: 15px; }
+  .desc { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+  .right { text-align: right; flex: none; }
+  .cost { font-weight: 800; font-size: 15px; color: var(--accent); }
+  .lv { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  footer { text-align: center; padding: 4px 0 10px; }
+  #reset {
+    background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px;
+    text-decoration: underline; padding: 6px 10px; cursor: pointer;
+  }
+  #toast {
+    position: fixed; left: 50%; top: 14px; transform: translate(-50%, -120%);
+    background: #fff; color: #2b1450; padding: 10px 16px; border-radius: 12px;
+    font-weight: 600; font-size: 14px; z-index: 20; max-width: 90vw; text-align: center;
+    transition: transform .35s ease, opacity .35s ease; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    opacity: 0; pointer-events: none;
+  }
+  #toast.show { transform: translate(-50%, 0); opacity: 1; }
 </style>
 </head>
 <body>
-<div id="game">
-  <div id="bg"></div><div id="snow"></div>
-  <div id="chars"></div>
-  <div id="choices"></div>
-  <div id="box"><div id="name"></div><div id="text"></div><div id="next">▼</div></div>
-  <button id="home" aria-label="Меню">☰</button>
-  <div id="menu">
-    <h1>СНГ МЕШАПЕРЫ<br>НОВЕЛЛА</h1>
-    <p id="found"></p>
-    <button id="new">Том 1. Свадьба</button>
-    <button id="new2">Том 2. Утро после свадьбы</button>
-    <button id="new3">Том 3. Фиджи</button>
-    <button id="cont">Продолжить</button>
-    <p id="ver"></p>
-  </div>
-</div>
-<script src="story.js?v=11"></script>
-<script>
-const $ = id => document.getElementById(id);
-const load = k => { try { return JSON.parse(localStorage.getItem('rings_' + k)); } catch { return null; } };
-const store = (k, v) => { try { localStorage.setItem('rings_' + k, JSON.stringify(v)); } catch {} };
-const vol = id => id.startsWith('v3_') ? 3 : id.startsWith('v2_') ? 2 : 1;
-const total = v => Object.keys(STORY).filter(id => STORY[id].end && vol(id) === v).length;
-const CARRY = ['friend', 'sincere', 'honest', 'film', 'plan', 'loud', 'star', 'hotrod']; // что переходит в следующий том
-let state, node, line, timer = null, full = '';
-$('ver').textContent = 'Версия ' + VERSION;
-// сохранение, которое не подходит к новой версии сюжета, не используется
-const saved = () => { const s = load('save'); return s && STORY[s.id] ? s : null; };
-let ends = load('ends') || [];
+<div id="app">
+  <header>
+    <div id="count">0</div>
+    <div class="label">слив</div>
+    <div id="ps">0 в секунду</div>
+  </header>
 
-function menu() {
-  const got = v => ends.filter(id => STORY[id] && vol(id) === v).length;
-  $('found').textContent = 'Концовки по томам: ' + [1, 2, 3].map(v => `${got(v)}/${total(v)}`).join(' · ');
-  $('cont').hidden = !(state || saved());
-  $('menu').hidden = false;
-}
-function enter(id) {
-  state.id = id; state.line = 0;
-  const n = STORY[id];
-  for (const f of [n.set, n.also]) if (f) state.flags[f] = true;
-  show();
-}
-function show() {
-  node = STORY[state.id];
-  const has = c => !c || (c[0] === '!' ? !state.flags[c.slice(1)] : !!state.flags[c]);
-  node = { ...node, lines: node.lines.filter(l => has(l[2])) };
-  line = Math.min(state.line, node.lines.length - 1);
-  $('bg').className = node.bg;
-  $('snow').style.display = ['yard', 'night', 'wedding'].includes(node.bg) ? 'block' : 'none';
-  $('chars').className = node.who.length > 3 ? 'three four' : node.who.length > 2 ? 'three' : '';
-  $('chars').replaceChildren(...node.who.map(w => Object.assign(new Image(), { src: `img/${w}.webp?v=${VERSION}`, draggable: false, alt: NAMES[w][0], id: 'c_' + w })));
-  say();
-}
-function say() {
-  const [who, text] = node.lines[line];
-  $('choices').replaceChildren();
-  $('name').textContent = who ? NAMES[who][0] : '';
-  $('name').style.color = who ? NAMES[who][1] : '';
-  for (const img of $('chars').children) {
-    img.classList.toggle('talk', img.id === 'c_' + who);
-    img.classList.toggle('dim', !!who && img.id !== 'c_' + who);
+  <main>
+    <button id="plum" aria-label="Слива">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="body" cx="36%" cy="30%" r="80%">
+            <stop offset="0" stop-color="#b57bf0"/>
+            <stop offset=".45" stop-color="#7b3fc4"/>
+            <stop offset="1" stop-color="#3b1672"/>
+          </radialGradient>
+          <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7ed957"/>
+            <stop offset="1" stop-color="#2f8f3a"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="100" cy="116" rx="72" ry="68" fill="url(#body)"/>
+        <path d="M100 52 C 92 80, 92 120, 100 184" stroke="#2c0f57" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="72" cy="88" rx="20" ry="12" fill="#fff" fill-opacity=".28" transform="rotate(-35 72 88)"/>
+        <path d="M100 52 C 100 38, 106 28, 116 20" stroke="#5a3a1a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M116 24 C 134 6, 168 10, 172 32 C 150 44, 126 40, 116 24 Z" fill="url(#leaf)"/>
+        <path d="M120 26 C 138 24, 154 28, 166 31" stroke="#1f6b2a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+      </svg>
+    </button>
+  </main>
+
+  <section id="shop" aria-label="Улучшения"></section>
+
+  <footer><button id="reset">Сбросить прогресс</button></footer>
+</div>
+<div id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'sliva-clicker-v1';
+  var OFFLINE_CAP_SEC = 2 * 60 * 60; // не больше 2 часов
+  var OFFLINE_RATE = 0.5;            // оффлайн приносит 50%
+
+  var UPGRADES = [
+    { id: 'hand',     icon: '🖐️', name: 'Крепкая рука',        desc: '+1 слива за клик',  base: 15,     click: 1, sec: 0 },
+    { id: 'gardener', icon: '🧑‍🌾', name: 'Садовник',            desc: '+1 слива в секунду', base: 50,     click: 0, sec: 1 },
+    { id: 'tree',     icon: '🌳', name: 'Сливовое дерево',     desc: '+8 слив в секунду',  base: 400,    click: 0, sec: 8 },
+    { id: 'orchard',  icon: '🏡', name: 'Сад',                 desc: '+50 слив в секунду', base: 3000,   click: 0, sec: 50 },
+    { id: 'jam',      icon: '🍯', name: 'Фабрика варенья',     desc: '+300 слив в секунду', base: 20000, click: 0, sec: 300 },
+    { id: 'corp',     icon: '🏢', name: 'Сливовая корпорация', desc: '+2000 слив в секунду', base: 150000, click: 0, sec: 2000 }
+  ];
+
+  function fresh() { return { plums: 0, total: 0, levels: {}, t: Date.now() }; }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && typeof s.plums === 'number' && isFinite(s.plums)) {
+          s.total = typeof s.total === 'number' ? s.total : s.plums;
+          s.levels = s.levels || {};
+          s.t = typeof s.t === 'number' ? s.t : Date.now();
+          return s;
+        }
+      }
+    } catch (e) {}
+    return fresh();
   }
-  full = text; let i = 0;
-  $('text').textContent = ''; $('next').hidden = true;
-  clearInterval(timer);
-  timer = setInterval(() => { $('text').textContent = full.slice(0, ++i); if (i >= full.length) done(); }, 22);
-  state.line = line; store('save', state);
-}
-function done() {
-  clearInterval(timer); timer = null;
-  $('text').textContent = full;
-  const last = line === node.lines.length - 1;
-  if (last && node.choices) return choices();
-  if (last && node.end) {
-    if (!ends.includes(state.id)) { ends.push(state.id); store('ends', ends); }
-    // свадьба состоялась — запоминаем выборы для тома 2
-    if (vol(state.id) === 2 || state.flags.married) store('flags' + vol(state.id), CARRY.filter(f => state.flags[f]));
-    $('name').textContent = 'Концовка: ' + node.end; $('name').style.color = '#ffd36b';
+
+  var state = load();
+
+  function save() {
+    state.t = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   }
-  $('next').hidden = false;
-}
-function choices() {
-  const list = node.choices.filter(c => !(c.hide && state.flags[c.hide]) && [].concat(c.need || []).every(f => state.flags[f]));
-  $('choices').replaceChildren(...list.map(c => {
-    const b = document.createElement('button');
-    b.textContent = c.t;
-    b.onclick = e => { e.stopPropagation(); enter(c.go); };
-    return b;
-  }));
-}
-function advance() {
-  if (!$('menu').hidden) return;
-  if (timer) return done();
-  if (line < node.lines.length - 1) { line++; return say(); }
-  if (node.choices) return;
-  if (node.end) { state = null; store('save', null); return menu(); }
-  enter(node.next);
-}
-$('game').onclick = advance;
-document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('keydown', e => {
-  if ((e.key === ' ' || e.key === 'Enter') && e.target.tagName !== 'BUTTON') { e.preventDefault(); advance(); }
-});
-$('new').onclick = e => { e.stopPropagation(); $('menu').hidden = true; state = { flags: {} }; enter('start'); };
-// том начинается с выборами из предыдущих
-const startVol = (id, keys) => e => {
-  e.stopPropagation(); $('menu').hidden = true;
-  const prev = keys.map(load).find(Boolean) || [];
-  state = { flags: Object.fromEntries(prev.map(f => [f, true])) };
-  enter(id);
-};
-$('new2').onclick = startVol('v2_start', ['flags1']);
-$('new3').onclick = startVol('v3_start', ['flags2', 'flags1']);
-$('cont').onclick = e => { e.stopPropagation(); $('menu').hidden = true; state = state || saved(); show(); };
-$('home').onclick = e => { e.stopPropagation(); clearInterval(timer); timer = null; menu(); };
-$('bg').className = 'night';
-menu();
+
+  function lvl(id) { return state.levels[id] || 0; }
+
+  function perClick() {
+    var c = 1;
+    UPGRADES.forEach(function (u) { c += u.click * lvl(u.id); });
+    return c;
+  }
+  function perSec() {
+    var s = 0;
+    UPGRADES.forEach(function (u) { s += u.sec * lvl(u.id); });
+    return s;
+  }
+  function cost(u) { return Math.floor(u.base * Math.pow(1.15, lvl(u.id))); }
+
+  var UNITS = ['', ' тыс.', ' млн', ' млрд', ' трлн', ' квдрлн'];
+  function fmt(n) {
+    n = Math.floor(n);
+    if (n < 1000) return String(n);
+    var i = Math.min(Math.floor(Math.log10(n) / 3), UNITS.length - 1);
+    var v = n / Math.pow(1000, i);
+    var s = v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
+    return s.replace(/\.?0+$/, '').replace('.', ',') + UNITS[i];
+  }
+
+  // ---------- DOM ----------
+  var elCount = document.getElementById('count');
+  var elPs = document.getElementById('ps');
+  var elPlum = document.getElementById('plum');
+  var elShop = document.getElementById('shop');
+  var elToast = document.getElementById('toast');
+  var rows = {};
+
+  UPGRADES.forEach(function (u) {
+    var b = document.createElement('button');
+    b.className = 'up';
+    b.innerHTML =
+      '<div class="ic">' + u.icon + '</div>' +
+      '<div class="info"><div class="name">' + u.name + '</div><div class="desc">' + u.desc + '</div></div>' +
+      '<div class="right"><div class="cost"></div><div class="lv"></div></div>';
+    b.addEventListener('click', function () { buy(u); });
+    elShop.appendChild(b);
+    rows[u.id] = { btn: b, cost: b.querySelector('.cost'), lv: b.querySelector('.lv') };
+  });
+
+  function buy(u) {
+    var c = cost(u);
+    if (state.plums < c) return;
+    state.plums -= c;
+    state.levels[u.id] = lvl(u.id) + 1;
+    render();
+    save();
+  }
+
+  function render() {
+    elCount.textContent = fmt(state.plums);
+    elPs.textContent = fmt(perSec()) + ' в секунду · ' + fmt(perClick()) + ' за клик';
+    UPGRADES.forEach(function (u) {
+      var r = rows[u.id], c = cost(u), ok = state.plums >= c;
+      r.cost.textContent = '🍑 ' + fmt(c);
+      r.lv.textContent = 'ур. ' + lvl(u.id);
+      r.btn.disabled = !ok;
+      r.btn.classList.toggle('can', ok);
+    });
+  }
+
+  function floatText(x, y, text) {
+    var d = document.createElement('div');
+    d.className = 'float';
+    d.textContent = '+' + text;
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 850);
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { elToast.classList.remove('show'); }, 3500);
+  }
+
+  // ---------- Клик ----------
+  elPlum.addEventListener('pointerdown', function (e) {
+    var gain = perClick();
+    state.plums += gain;
+    state.total += gain;
+    var r = elPlum.getBoundingClientRect();
+    var x = e.clientX || (r.left + r.width / 2);
+    var y = e.clientY || (r.top + r.height / 2);
+    floatText(x + (Math.random() * 30 - 15), y - 20, fmt(gain));
+    elPlum.classList.add('hit');
+    setTimeout(function () { elPlum.classList.remove('hit'); }, 80);
+    render();
+  });
+  elPlum.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      elPlum.dispatchEvent(new PointerEvent('pointerdown'));
+    }
+  });
+
+  // ---------- Сброс ----------
+  document.getElementById('reset').addEventListener('click', function () {
+    if (confirm('Сбросить весь прогресс?')) {
+      state = fresh();
+      save();
+      render();
+    }
+  });
+
+  // ---------- Оффлайн-доход ----------
+  (function offline() {
+    var dt = Math.min((Date.now() - state.t) / 1000, OFFLINE_CAP_SEC);
+    var gain = dt * perSec() * OFFLINE_RATE;
+    if (dt > 30 && gain >= 1) {
+      state.plums += gain;
+      state.total += gain;
+      toast('Пока вас не было, собрано слив: ' + fmt(gain));
+    }
+  })();
+
+  // ---------- Игровой цикл ----------
+  var last = Date.now();
+  setInterval(function () {
+    var now = Date.now();
+    var dt = Math.min((now - last) / 1000, 5);
+    last = now;
+    var g = perSec() * dt;
+    if (g > 0) { state.plums += g; state.total += g; }
+    render();
+  }, 100);
+
+  setInterval(save, 5000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) save(); });
+  window.addEventListener('pagehide', save);
+
+  render();
+})();
 </script>
 </body>
 </html>
