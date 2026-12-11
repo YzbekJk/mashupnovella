@@ -20,7 +20,8 @@ html,body{height:100%;background:#0c0a10;color:#f4eefc;font:17px/1.45 system-ui,
 .wedding{background:#6f6675 url(img/wedding.webp) center 20px/100% auto no-repeat}
 #chars{position:absolute;inset:0 0 190px;display:flex;align-items:flex-end;justify-content:center}
 #chars img{min-width:0;flex:0 1 auto;max-width:50%;max-height:78%;object-fit:contain;object-position:bottom;transition:filter .2s,transform .2s;pointer-events:none}
-#chars.three img{max-width:34%}
+#chars #c_niki{max-width:60%;max-height:92%}
+#chars.three img,#chars.three #c_niki{max-width:34%}
 #chars img.dim{filter:brightness(.55)}
 #chars img.talk{transform:translateY(-8px)}
 #box{position:absolute;left:10px;right:10px;bottom:10px;min-height:170px;padding:16px 18px;background:#15101ded;border:2px solid #6d558f;border-radius:14px}
@@ -72,7 +73,7 @@ function enter(id) {
   show();
 }
 function show() {
-  node = STORY[state.id]; line = state.line;
+  node = STORY[state.id]; line = Math.min(state.line, node.lines.length - 1);
   $('bg').className = node.bg;
   $('snow').style.display = ['yard', 'night', 'wedding'].includes(node.bg) ? 'block' : 'none';
   $('chars').className = node.who.length > 2 ? 'three' : '';
