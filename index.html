@@ -17,7 +17,11 @@ html,body{height:100%;background:#0c0a10;color:#f4eefc;font:17px/1.45 system-ui,
 .wardrobe{background:repeating-linear-gradient(90deg,#3b2a20 0 44px,#2b1e17 44px 48px)}
 .yard{background:linear-gradient(#273b63,#6d83ad 68%,#e8eef7 68%)}
 .night{background:radial-gradient(circle at 25% 15%,#ffd36b55,transparent 30%),radial-gradient(circle at 75% 25%,#ff6ba855,transparent 25%),linear-gradient(#0b1030,#2a2160)}
-.wedding{background:#6f6675 url(img/wedding.webp?v=10) center 20px/100% auto no-repeat}
+.wedding{background:#6f6675 url(img/wedding.webp?v=11) center 20px/100% auto no-repeat}
+.beach{background:radial-gradient(circle at 80% 14%,#fff6b0 0 34px,transparent 36px),linear-gradient(#69c8f2 0 45%,#1fb5c0 45% 62%,#f3dfa8 62%)}
+.reef{background:radial-gradient(ellipse at 12% 72%,#ff7a8a 0 40px,transparent 42px),radial-gradient(ellipse at 88% 70%,#ffb04d 0 55px,transparent 57px),linear-gradient(#2fb8d6,#0b3f6b)}
+.bungalow{background:linear-gradient(#69c8f2,#1fb5c0) 50% 22%/62% 30% no-repeat,repeating-linear-gradient(#a9773f 0 30px,#8f6232 30px 34px)}
+.sunset{background:radial-gradient(circle at 50% 46%,#ffe27a 0 48px,transparent 50px),linear-gradient(#5b3a86,#ff6f61 38%,#ffb25b 50%,#2d5f8f 50% 66%,#caa36b 66%)}
 #chars{position:absolute;inset:0 0 190px;display:flex;align-items:flex-end;justify-content:center}
 #chars img{min-width:0;flex:0 1 auto;max-width:50%;max-height:78%;object-fit:contain;object-position:bottom;transition:filter .2s,transform .2s;pointer-events:none}
 #chars #c_niki{max-width:60%;max-height:92%}
@@ -33,7 +37,7 @@ button{font:inherit;color:inherit;background:#241a33f2;border:2px solid #8d6fb8;
 button:active,button:focus-visible{background:#4a3370}
 @media(hover:hover){button:hover{background:#4a3370}}
 #ver{opacity:.6;font-size:.85rem}
-#menu{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;text-align:center;background:#0c0a10e0;cursor:default}
+#menu{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:24px;text-align:center;background:#0c0a10e0;cursor:default}
 #menu[hidden]{display:none}
 #menu h1{font-size:2rem;line-height:1.15}
 #menu button{width:100%;max-width:280px}
@@ -52,18 +56,19 @@ button:active,button:focus-visible{background:#4a3370}
     <p id="found"></p>
     <button id="new">Том 1. Свадьба</button>
     <button id="new2">Том 2. Утро после свадьбы</button>
+    <button id="new3">Том 3. Фиджи</button>
     <button id="cont">Продолжить</button>
     <p id="ver"></p>
   </div>
 </div>
-<script src="story.js?v=10"></script>
+<script src="story.js?v=11"></script>
 <script>
 const $ = id => document.getElementById(id);
 const load = k => { try { return JSON.parse(localStorage.getItem('rings_' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('rings_' + k, JSON.stringify(v)); } catch {} };
-const vol = id => id.startsWith('v2_') ? 2 : 1;
+const vol = id => id.startsWith('v3_') ? 3 : id.startsWith('v2_') ? 2 : 1;
 const total = v => Object.keys(STORY).filter(id => STORY[id].end && vol(id) === v).length;
-const CARRY = ['friend', 'sincere', 'honest', 'film', 'plan', 'loud']; // что переходит в том 2
+const CARRY = ['friend', 'sincere', 'honest', 'film', 'plan', 'loud', 'star', 'hotrod']; // что переходит в следующий том
 let state, node, line, timer = null, full = '';
 $('ver').textContent = 'Версия ' + VERSION;
 // сохранение, которое не подходит к новой версии сюжета, не используется
@@ -72,7 +77,7 @@ let ends = load('ends') || [];
 
 function menu() {
   const got = v => ends.filter(id => STORY[id] && vol(id) === v).length;
-  $('found').textContent = `Концовки: том 1 — ${got(1)} из ${total(1)}, том 2 — ${got(2)} из ${total(2)}`;
+  $('found').textContent = 'Концовки по томам: ' + [1, 2, 3].map(v => `${got(v)}/${total(v)}`).join(' · ');
   $('cont').hidden = !(state || saved());
   $('menu').hidden = false;
 }
@@ -116,7 +121,7 @@ function done() {
   if (last && node.end) {
     if (!ends.includes(state.id)) { ends.push(state.id); store('ends', ends); }
     // свадьба состоялась — запоминаем выборы для тома 2
-    if (vol(state.id) === 1 && state.flags.married) store('flags1', CARRY.filter(f => state.flags[f]));
+    if (vol(state.id) === 2 || state.flags.married) store('flags' + vol(state.id), CARRY.filter(f => state.flags[f]));
     $('name').textContent = 'Концовка: ' + node.end; $('name').style.color = '#ffd36b';
   }
   $('next').hidden = false;
@@ -144,11 +149,15 @@ document.addEventListener('keydown', e => {
   if ((e.key === ' ' || e.key === 'Enter') && e.target.tagName !== 'BUTTON') { e.preventDefault(); advance(); }
 });
 $('new').onclick = e => { e.stopPropagation(); $('menu').hidden = true; state = { flags: {} }; enter('start'); };
-$('new2').onclick = e => {
+// том начинается с выборами из предыдущих
+const startVol = (id, keys) => e => {
   e.stopPropagation(); $('menu').hidden = true;
-  state = { flags: Object.fromEntries((load('flags1') || []).map(f => [f, true])) };
-  enter('v2_start');
+  const prev = keys.map(load).find(Boolean) || [];
+  state = { flags: Object.fromEntries(prev.map(f => [f, true])) };
+  enter(id);
 };
+$('new2').onclick = startVol('v2_start', ['flags1']);
+$('new3').onclick = startVol('v3_start', ['flags2', 'flags1']);
 $('cont').onclick = e => { e.stopPropagation(); $('menu').hidden = true; state = state || saved(); show(); };
 $('home').onclick = e => { e.stopPropagation(); clearInterval(timer); timer = null; menu(); };
 $('bg').className = 'night';
