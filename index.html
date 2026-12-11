@@ -17,7 +17,7 @@ html,body{height:100%;background:#0c0a10;color:#f4eefc;font:17px/1.45 system-ui,
 .wardrobe{background:repeating-linear-gradient(90deg,#3b2a20 0 44px,#2b1e17 44px 48px)}
 .yard{background:linear-gradient(#273b63,#6d83ad 68%,#e8eef7 68%)}
 .night{background:radial-gradient(circle at 25% 15%,#ffd36b55,transparent 30%),radial-gradient(circle at 75% 25%,#ff6ba855,transparent 25%),linear-gradient(#0b1030,#2a2160)}
-.wedding{background:#6f6675 url(img/wedding.webp?v=8) center 20px/100% auto no-repeat}
+.wedding{background:#6f6675 url(img/wedding.webp?v=9) center 20px/100% auto no-repeat}
 #chars{position:absolute;inset:0 0 190px;display:flex;align-items:flex-end;justify-content:center}
 #chars img{min-width:0;flex:0 1 auto;max-width:50%;max-height:78%;object-fit:contain;object-position:bottom;transition:filter .2s,transform .2s;pointer-events:none}
 #chars #c_niki{max-width:60%;max-height:92%}
@@ -50,17 +50,20 @@ button:active,button:focus-visible{background:#4a3370}
   <div id="menu">
     <h1>СНГ МЕШАПЕРЫ<br>НОВЕЛЛА</h1>
     <p id="found"></p>
-    <button id="new">Начать сначала</button>
+    <button id="new">Том 1. Свадьба</button>
+    <button id="new2">Том 2. Утро после свадьбы</button>
     <button id="cont">Продолжить</button>
     <p id="ver"></p>
   </div>
 </div>
-<script src="story.js?v=8"></script>
+<script src="story.js?v=9"></script>
 <script>
 const $ = id => document.getElementById(id);
 const load = k => { try { return JSON.parse(localStorage.getItem('rings_' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('rings_' + k, JSON.stringify(v)); } catch {} };
-const TOTAL = Object.values(STORY).filter(n => n.end).length;
+const vol = id => id.startsWith('v2_') ? 2 : 1;
+const total = v => Object.keys(STORY).filter(id => STORY[id].end && vol(id) === v).length;
+const CARRY = ['friend', 'sincere', 'honest', 'film', 'plan']; // что переходит в том 2
 let state, node, line, timer = null, full = '';
 $('ver').textContent = 'Версия ' + VERSION;
 // сохранение, которое не подходит к новой версии сюжета, не используется
@@ -68,7 +71,8 @@ const saved = () => { const s = load('save'); return s && STORY[s.id] ? s : null
 let ends = load('ends') || [];
 
 function menu() {
-  $('found').textContent = `Открыто концовок: ${ends.length} из ${TOTAL}`;
+  const got = v => ends.filter(id => STORY[id] && vol(id) === v).length;
+  $('found').textContent = `Концовки: том 1 — ${got(1)} из ${total(1)}, том 2 — ${got(2)} из ${total(2)}`;
   $('cont').hidden = !(state || saved());
   $('menu').hidden = false;
 }
@@ -79,7 +83,10 @@ function enter(id) {
   show();
 }
 function show() {
-  node = STORY[state.id]; line = Math.min(state.line, node.lines.length - 1);
+  node = STORY[state.id];
+  const has = c => !c || (c[0] === '!' ? !state.flags[c.slice(1)] : !!state.flags[c]);
+  node = { ...node, lines: node.lines.filter(l => has(l[2])) };
+  line = Math.min(state.line, node.lines.length - 1);
   $('bg').className = node.bg;
   $('snow').style.display = ['yard', 'night', 'wedding'].includes(node.bg) ? 'block' : 'none';
   $('chars').className = node.who.length > 2 ? 'three' : '';
@@ -108,6 +115,8 @@ function done() {
   if (last && node.choices) return choices();
   if (last && node.end) {
     if (!ends.includes(state.id)) { ends.push(state.id); store('ends', ends); }
+    // свадьба состоялась — запоминаем выборы для тома 2
+    if (vol(state.id) === 1 && state.flags.married) store('flags1', CARRY.filter(f => state.flags[f]));
     $('name').textContent = 'Концовка: ' + node.end; $('name').style.color = '#ffd36b';
   }
   $('next').hidden = false;
@@ -135,6 +144,11 @@ document.addEventListener('keydown', e => {
   if ((e.key === ' ' || e.key === 'Enter') && e.target.tagName !== 'BUTTON') { e.preventDefault(); advance(); }
 });
 $('new').onclick = e => { e.stopPropagation(); $('menu').hidden = true; state = { flags: {} }; enter('start'); };
+$('new2').onclick = e => {
+  e.stopPropagation(); $('menu').hidden = true;
+  state = { flags: Object.fromEntries((load('flags1') || []).map(f => [f, true])) };
+  enter('v2_start');
+};
 $('cont').onclick = e => { e.stopPropagation(); $('menu').hidden = true; state = state || saved(); show(); };
 $('home').onclick = e => { e.stopPropagation(); clearInterval(timer); timer = null; menu(); };
 $('bg').className = 'night';
