@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Кольца под Новый год</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{height:100%;background:#0c0a10;color:#f4eefc;font:17px/1.45 system-ui,sans-serif}
-#game{position:relative;max-width:560px;height:100%;height:100dvh;margin:0 auto;overflow:hidden;cursor:pointer;user-select:none}
+#game{position:relative;max-width:560px;height:100%;height:100dvh;margin:0 auto;overflow:hidden;cursor:pointer}
 #bg,#snow{position:absolute;inset:0}
 #snow{pointer-events:none;opacity:.5;background-image:radial-gradient(#fff 1.5px,transparent 2px),radial-gradient(#fff 1px,transparent 1.5px);background-size:97px 113px,61px 71px;animation:snow 9s linear infinite;display:none}
 @keyframes snow{to{background-position:0 678px,61px 710px}}
@@ -17,7 +17,7 @@ html,body{height:100%;background:#0c0a10;color:#f4eefc;font:17px/1.45 system-ui,
 .wardrobe{background:repeating-linear-gradient(90deg,#3b2a20 0 44px,#2b1e17 44px 48px)}
 .yard{background:linear-gradient(#273b63,#6d83ad 68%,#e8eef7 68%)}
 .night{background:radial-gradient(circle at 25% 15%,#ffd36b55,transparent 30%),radial-gradient(circle at 75% 25%,#ff6ba855,transparent 25%),linear-gradient(#0b1030,#2a2160)}
-.wedding{background:#6f6675 url(img/wedding.webp) center 20px/100% auto no-repeat}
+.wedding{background:#6f6675 url(img/wedding.webp?v=3) center 20px/100% auto no-repeat}
 #chars{position:absolute;inset:0 0 190px;display:flex;align-items:flex-end;justify-content:center}
 #chars img{min-width:0;flex:0 1 auto;max-width:50%;max-height:78%;object-fit:contain;object-position:bottom;transition:filter .2s,transform .2s;pointer-events:none}
 #chars #c_niki{max-width:60%;max-height:92%}
@@ -30,7 +30,9 @@ html,body{height:100%;background:#0c0a10;color:#f4eefc;font:17px/1.45 system-ui,
 #choices{position:absolute;inset:0 0 190px;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:20px}
 #choices:empty{display:none}
 button{font:inherit;color:inherit;background:#241a33f2;border:2px solid #8d6fb8;border-radius:12px;padding:12px 14px;cursor:pointer}
-button:hover,button:focus-visible{background:#4a3370}
+button:active,button:focus-visible{background:#4a3370}
+@media(hover:hover){button:hover{background:#4a3370}}
+#ver{opacity:.6;font-size:.85rem}
 #menu{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;text-align:center;background:#0c0a10e0;cursor:default}
 #menu[hidden]{display:none}
 #menu h1{font-size:2rem;line-height:1.15}
@@ -50,26 +52,30 @@ button:hover,button:focus-visible{background:#4a3370}
     <p id="found"></p>
     <button id="new">Начать сначала</button>
     <button id="cont">Продолжить</button>
+    <p id="ver"></p>
   </div>
 </div>
-<script src="story.js"></script>
+<script src="story.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id);
 const load = k => { try { return JSON.parse(localStorage.getItem('rings_' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('rings_' + k, JSON.stringify(v)); } catch {} };
 const TOTAL = Object.values(STORY).filter(n => n.end).length;
 let state, node, line, timer = null, full = '';
+$('ver').textContent = 'Версия ' + VERSION;
+// сохранение, которое не подходит к новой версии сюжета, не используется
+const saved = () => { const s = load('save'); return s && STORY[s.id] ? s : null; };
 let ends = load('ends') || [];
 
 function menu() {
   $('found').textContent = `Открыто концовок: ${ends.length} из ${TOTAL}`;
-  $('cont').hidden = !(state || load('save'));
+  $('cont').hidden = !(state || saved());
   $('menu').hidden = false;
 }
 function enter(id) {
   state.id = id; state.line = 0;
   const n = STORY[id];
-  if (n.set) state.flags[n.set] = true;
+  for (const f of [n.set, n.also]) if (f) state.flags[f] = true;
   show();
 }
 function show() {
@@ -77,7 +83,7 @@ function show() {
   $('bg').className = node.bg;
   $('snow').style.display = ['yard', 'night', 'wedding'].includes(node.bg) ? 'block' : 'none';
   $('chars').className = node.who.length > 2 ? 'three' : '';
-  $('chars').replaceChildren(...node.who.map(w => Object.assign(new Image(), { src: `img/${w}.webp`, alt: NAMES[w][0], id: 'c_' + w })));
+  $('chars').replaceChildren(...node.who.map(w => Object.assign(new Image(), { src: `img/${w}.webp?v=${VERSION}`, draggable: false, alt: NAMES[w][0], id: 'c_' + w })));
   say();
 }
 function say() {
@@ -107,7 +113,7 @@ function done() {
   $('next').hidden = false;
 }
 function choices() {
-  const list = node.choices.filter(c => !(c.hide && state.flags[c.hide]) && !(c.need && !state.flags[c.need]));
+  const list = node.choices.filter(c => !(c.hide && state.flags[c.hide]) && [].concat(c.need || []).every(f => state.flags[f]));
   $('choices').replaceChildren(...list.map(c => {
     const b = document.createElement('button');
     b.textContent = c.t;
@@ -124,11 +130,12 @@ function advance() {
   enter(node.next);
 }
 $('game').onclick = advance;
+document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('keydown', e => {
   if ((e.key === ' ' || e.key === 'Enter') && e.target.tagName !== 'BUTTON') { e.preventDefault(); advance(); }
 });
 $('new').onclick = e => { e.stopPropagation(); $('menu').hidden = true; state = { flags: {} }; enter('start'); };
-$('cont').onclick = e => { e.stopPropagation(); $('menu').hidden = true; state = state || load('save'); show(); };
+$('cont').onclick = e => { e.stopPropagation(); $('menu').hidden = true; state = state || saved(); show(); };
 $('home').onclick = e => { e.stopPropagation(); clearInterval(timer); timer = null; menu(); };
 $('bg').className = 'night';
 menu();
