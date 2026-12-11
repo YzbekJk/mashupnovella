@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Кольца под Новый год</title>
+<title>СНГ МЕШАПЕРЫ НОВЕЛЛА</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{height:100%;background:#0c0a10;color:#f4eefc;font:17px/1.45 system-ui,sans-serif}
@@ -17,7 +17,7 @@ html,body{height:100%;background:#0c0a10;color:#f4eefc;font:17px/1.45 system-ui,
 .wardrobe{background:repeating-linear-gradient(90deg,#3b2a20 0 44px,#2b1e17 44px 48px)}
 .yard{background:linear-gradient(#273b63,#6d83ad 68%,#e8eef7 68%)}
 .night{background:radial-gradient(circle at 25% 15%,#ffd36b55,transparent 30%),radial-gradient(circle at 75% 25%,#ff6ba855,transparent 25%),linear-gradient(#0b1030,#2a2160)}
-.wedding{background:#6f6675 url(img/wedding.webp?v=3) center 20px/100% auto no-repeat}
+.wedding{background:#6f6675 url(img/wedding.webp?v=4) center 20px/100% auto no-repeat}
 #chars{position:absolute;inset:0 0 190px;display:flex;align-items:flex-end;justify-content:center}
 #chars img{min-width:0;flex:0 1 auto;max-width:50%;max-height:78%;object-fit:contain;object-position:bottom;transition:filter .2s,transform .2s;pointer-events:none}
 #chars #c_niki{max-width:60%;max-height:92%}
@@ -48,14 +48,14 @@ button:active,button:focus-visible{background:#4a3370}
   <div id="box"><div id="name"></div><div id="text"></div><div id="next">▼</div></div>
   <button id="home" aria-label="Меню">☰</button>
   <div id="menu">
-    <h1>Кольца<br>под Новый год</h1>
+    <h1>СНГ МЕШАПЕРЫ<br>НОВЕЛЛА</h1>
     <p id="found"></p>
     <button id="new">Начать сначала</button>
     <button id="cont">Продолжить</button>
     <p id="ver"></p>
   </div>
 </div>
-<script src="story.js?v=3"></script>
+<script src="story.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id);
 const load = k => { try { return JSON.parse(localStorage.getItem('rings_' + k)); } catch { return null; } };
