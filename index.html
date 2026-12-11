@@ -17,11 +17,11 @@ html,body{height:100%;background:#0c0a10;color:#f4eefc;font:17px/1.45 system-ui,
 .wardrobe{background:repeating-linear-gradient(90deg,#3b2a20 0 44px,#2b1e17 44px 48px)}
 .yard{background:linear-gradient(#273b63,#6d83ad 68%,#e8eef7 68%)}
 .night{background:radial-gradient(circle at 25% 15%,#ffd36b55,transparent 30%),radial-gradient(circle at 75% 25%,#ff6ba855,transparent 25%),linear-gradient(#0b1030,#2a2160)}
-.wedding{background:#6f6675 url(img/wedding.webp?v=9) center 20px/100% auto no-repeat}
+.wedding{background:#6f6675 url(img/wedding.webp?v=10) center 20px/100% auto no-repeat}
 #chars{position:absolute;inset:0 0 190px;display:flex;align-items:flex-end;justify-content:center}
 #chars img{min-width:0;flex:0 1 auto;max-width:50%;max-height:78%;object-fit:contain;object-position:bottom;transition:filter .2s,transform .2s;pointer-events:none}
 #chars #c_niki{max-width:60%;max-height:92%}
-#chars.three img,#chars.three #c_niki{max-width:34%}
+#chars.three img,#chars.four img,#chars.three #c_niki{max-width:34%}
 #chars img.dim{filter:brightness(.55)}
 #chars img.talk{transform:translateY(-8px)}
 #box{position:absolute;left:10px;right:10px;bottom:10px;min-height:170px;padding:16px 18px;background:#15101ded;border:2px solid #6d558f;border-radius:14px}
@@ -56,14 +56,14 @@ button:active,button:focus-visible{background:#4a3370}
     <p id="ver"></p>
   </div>
 </div>
-<script src="story.js?v=9"></script>
+<script src="story.js?v=10"></script>
 <script>
 const $ = id => document.getElementById(id);
 const load = k => { try { return JSON.parse(localStorage.getItem('rings_' + k)); } catch { return null; } };
 const store = (k, v) => { try { localStorage.setItem('rings_' + k, JSON.stringify(v)); } catch {} };
 const vol = id => id.startsWith('v2_') ? 2 : 1;
 const total = v => Object.keys(STORY).filter(id => STORY[id].end && vol(id) === v).length;
-const CARRY = ['friend', 'sincere', 'honest', 'film', 'plan']; // что переходит в том 2
+const CARRY = ['friend', 'sincere', 'honest', 'film', 'plan', 'loud']; // что переходит в том 2
 let state, node, line, timer = null, full = '';
 $('ver').textContent = 'Версия ' + VERSION;
 // сохранение, которое не подходит к новой версии сюжета, не используется
@@ -89,7 +89,7 @@ function show() {
   line = Math.min(state.line, node.lines.length - 1);
   $('bg').className = node.bg;
   $('snow').style.display = ['yard', 'night', 'wedding'].includes(node.bg) ? 'block' : 'none';
-  $('chars').className = node.who.length > 2 ? 'three' : '';
+  $('chars').className = node.who.length > 3 ? 'three four' : node.who.length > 2 ? 'three' : '';
   $('chars').replaceChildren(...node.who.map(w => Object.assign(new Image(), { src: `img/${w}.webp?v=${VERSION}`, draggable: false, alt: NAMES[w][0], id: 'c_' + w })));
   say();
 }
