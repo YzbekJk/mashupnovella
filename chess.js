@@ -23,7 +23,7 @@
       b: b, t: p[1] || 'w',
       c: { wK: +(cs.indexOf('K') >= 0), wQ: +(cs.indexOf('Q') >= 0), bK: +(cs.indexOf('k') >= 0), bQ: +(cs.indexOf('q') >= 0) },
       ep: p[3] && p[3] !== '-' ? (8 - +p[3][1]) * 8 + (p[3].charCodeAt(0) - 97) : -1,
-      hm: +(p[4] || 0), fm: +(p[5] || 1)
+      hm: +(p[4] || 0), fm: +(p[5] || 1), cr: { w: 0, b: 0 }
     };
   }
 
@@ -114,10 +114,15 @@
   }
 
   function make(s, m) {
-    var b = s.b.slice(), p = b[m.from], me = s.t, cap = b[m.to];
+    var me = s.t, cr = { w: s.cr.w, b: s.cr.b };
+    if (m.drop) { // круассан съеден: пешка возвращается фигурой
+      var db = s.b.slice(); db[m.to] = me + m.drop; cr[me]--;
+      return { b: db, t: opp(me), c: s.c, ep: -1, hm: 0, fm: s.fm + (me === 'b' ? 1 : 0), cr: cr };
+    }
+    var b = s.b.slice(), p = b[m.from], cap = b[m.to];
     var c = { wK: s.c.wK, wQ: s.c.wQ, bK: s.c.bK, bQ: s.c.bQ };
     b[m.to] = p; b[m.from] = null;
-    if (m.ep) { b[(m.from >> 3) * 8 + (m.to & 7)] = null; cap = 'x'; }
+    if (m.ep) { b[(m.from >> 3) * 8 + (m.to & 7)] = null; cap = 'x'; cr[me]++; }
     if (m.castle === 'K') { b[m.from + 1] = b[m.from + 3]; b[m.from + 3] = null; }
     if (m.castle === 'Q') { b[m.from - 1] = b[m.from - 4]; b[m.from - 4] = null; }
     if (m.promo) b[m.to] = me + m.promo;
@@ -129,7 +134,7 @@
       b: b, t: opp(me), c: c,
       ep: p[1] === 'P' && Math.abs(m.to - m.from) === 16 ? (m.from + m.to) / 2 : -1,
       hm: p[1] === 'P' || cap ? 0 : s.hm + 1,
-      fm: s.fm + (me === 'b' ? 1 : 0)
+      fm: s.fm + (me === 'b' ? 1 : 0), cr: cr
     };
   }
 
@@ -142,11 +147,22 @@
       n = make(s, ms[i]);
       if (!attacked(n.b, n.b.indexOf(me + 'K'), en)) out.push(ms[i]);
     }
+    if (s.cr[me] > 0) { // съесть круассан: пустая клетка на своих двух первых горизонталях
+      var base = me === 'w' ? 48 : 0, d, x;
+      for (i = 0; i < 16; i++) {
+        if (s.b[base + i]) continue;
+        for (d = 0; d < 3; d++) {
+          x = { from: -1, to: base + i, drop: 'RBN'[d] };
+          n = make(s, x);
+          if (!attacked(n.b, n.b.indexOf(me + 'K'), en)) out.push(x);
+        }
+      }
+    }
     return out;
   }
 
   function key(s) {
-    return s.b.map(function (x) { return x || '-'; }).join('') + s.t + s.c.wK + s.c.wQ + s.c.bK + s.c.bQ;
+    return s.b.map(function (x) { return x || '-'; }).join('') + s.t + s.c.wK + s.c.wQ + s.c.bK + s.c.bQ + 'c' + s.cr.w + s.cr.b;
   }
   function insufficient(b) {
     var ps = [], i;
@@ -159,7 +175,7 @@
   function status(s, keys) {
     var ms = legal(s), chk = inCheck(s), res = { over: false, check: chk, moves: ms };
     if (!ms.length) { res.over = true; res.result = chk ? 'mate' : 'stalemate'; }
-    else if (insufficient(s.b)) { res.over = true; res.result = 'material'; }
+    else if (!s.cr.w && !s.cr.b && insufficient(s.b)) { res.over = true; res.result = 'material'; }
     else if (s.hm >= 100) { res.over = true; res.result = 'fifty'; }
     else if (keys) {
       var k = key(s), n = 0;
@@ -191,12 +207,13 @@
       else if (p[1] === 'P') v += (p[0] === 'w' ? 6 - r : r - 1) * 6 + (f > 1 && f < 6 ? center : 0);
       sc += p[0] === 'w' ? v : -v;
     }
+    sc += (s.cr.w - s.cr.b) * 280; // круассан — запас фигуры
     return s.t === 'w' ? sc : -sc;
   }
   function order(ms, s) {
     ms.forEach(function (m) {
       var cp = s.b[m.to];
-      m.o = (cp ? VAL[cp[1]] * 10 - VAL[s.b[m.from][1]] : m.ep ? 900 : 0) + (m.promo ? 800 : 0);
+      m.o = m.drop ? 50 : (cp ? VAL[cp[1]] * 10 - VAL[s.b[m.from][1]] : m.ep ? 900 : 0) + (m.promo ? 800 : 0);
     });
     ms.sort(function (a, b) { return b.o - a.o; });
   }
@@ -217,7 +234,7 @@
   function negamax(s, depth, alpha, beta, ply) {
     var ms = legal(s), i, v;
     if (!ms.length) return inCheck(s) ? -30000 + ply : 0;
-    if (s.hm >= 100 || insufficient(s.b)) return 0;
+    if (s.hm >= 100 || (!s.cr.w && !s.cr.b && insufficient(s.b))) return 0;
     if (depth === 0) return quiesce(s, alpha, beta, 0);
     order(ms, s);
     for (i = 0; i < ms.length; i++) {
