@@ -9,7 +9,7 @@
 html,body{height:100%;background:#1f1b24;color:#f1ecf7;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #app{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
 h1{font-size:1.3rem}
-#status{min-height:2.8em;display:flex;align-items:center;font-weight:600;text-align:center}
+#status{min-height:1.5em;display:flex;align-items:center;font-weight:600;text-align:center}
 #status.over{color:#ffd36b}
 #cro{font-size:.9rem;color:#cdbfe3}
 #wrap{position:relative;--sq:min(calc((100vw - 24px) / 8),68px,calc((100dvh - 230px) / 8))}
@@ -26,6 +26,11 @@ h1{font-size:1.3rem}
 .p{position:relative;z-index:1;pointer-events:none}
 .pw{color:#fff;text-shadow:0 0 1px #000,0 0 1px #000,0 0 2px #000,0 1px 2px rgba(0,0,0,.6)}
 .pb{color:#1c1c1c;text-shadow:0 0 1px rgba(255,255,255,.5)}
+/* зебра — полосатый конь */
+.pz{color:transparent;text-shadow:none;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
+.pw.pz{background-image:repeating-linear-gradient(115deg,#fff 0 .13em,#2a2a2a .13em .18em)}
+.pb.pz{background-image:repeating-linear-gradient(115deg,#141414 0 .13em,#e8e8e8 .13em .175em)}
+#hint{font-size:.8rem;color:#a99bc2;text-align:center;max-width:420px}
 .co{position:absolute;font-size:calc(var(--sq) * .2);line-height:1;font-weight:700;pointer-events:none}
 .co.r{top:3px;left:3px}.co.f{bottom:2px;right:3px}
 .l .co{color:#b58863}.d .co{color:#f0d9b5}
@@ -45,6 +50,7 @@ button.b:active{background:#4a3370}
   <div id="status"></div>
   <div id="cro"></div>
   <div id="wrap"><div id="board"></div><div id="promo"><div></div></div></div>
+  <div id="hint">Правый конь (g1 и g8) — зебра: прыгает на 4 клетки в одну сторону и на 3 в другую.</div>
   <div id="bar">
     <select id="mode" aria-label="Режим">
       <option value="2">Два игрока</option>
@@ -57,11 +63,11 @@ button.b:active{background:#4a3370}
     <button class="b" id="flip">Повернуть</button>
   </div>
 </div>
-<script src="chess.js?v=3"></script>
+<script src="chess.js?v=5"></script>
 <script>
 (function () {
   var C = Chess, $ = function (id) { return document.getElementById(id); };
-  var GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
+  var GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', Z: '♞', P: '♟' };
   var state, st, keys, hist, last, sel, pending, dropPiece, flipped, aiSide, thinking, token = 0;
 
   try { var saved = localStorage.getItem('chess_mode'); if (saved) $('mode').value = saved; } catch (e) {}
@@ -83,7 +89,7 @@ button.b:active{background:#4a3370}
       return 'Ничья: ' + { stalemate: 'пат', material: 'недостаточно фигур', fifty: 'правило 50 ходов', repetition: 'троекратное повторение' }[st.result];
     }
     if (thinking) return 'Компьютер думает…';
-    if (dropPiece) return 'Куда вернуть пешку? Нажми на подсвеченную клетку';
+    if (dropPiece) return 'Куда вернуть пешку?';
     return (state.t === 'w' ? 'Ход белых' : 'Ход чёрных') + (st.check ? ' · шах!' : '') +
       (last && last.ep ? ' · взятие на проходе, получен 🥐' : last && last.drop ? ' · круассан съеден' : '');
   }
@@ -103,14 +109,14 @@ button.b:active{background:#4a3370}
       html += '<div class="' + cls + '" data-sq="' + sq + '">' +
         (j === 0 ? '<span class="co r">' + (8 - (sq >> 3)) + '</span>' : '') +
         (i === 7 ? '<span class="co f">' + 'abcdefgh'[sq & 7] + '</span>' : '') +
-        (p ? '<span class="p p' + p[0] + '">' + GLYPH[p[1]] + '\uFE0E</span>' : '') + '</div>';
+        (p ? '<span class="p p' + p[0] + (p[1] === 'Z' ? ' pz' : '') + '">' + GLYPH[p[1]] + '\uFE0E</span>' : '') + '</div>';
     }
     $('board').innerHTML = html;
     $('status').textContent = statusText();
     $('status').className = st.over ? 'over' : '';
     $('undo').disabled = !hist.length || thinking;
     $('cro').textContent = '🥐 Белые: ' + state.cr.w + ' · Чёрные: ' + state.cr.b;
-    $('cro').style.visibility = state.cr.w || state.cr.b ? 'visible' : 'hidden';
+    $('cro').style.display = state.cr.w || state.cr.b ? '' : 'none';
     $('eat').hidden = !state.cr[state.t] || aiSide === state.t;
     $('eat').disabled = thinking || st.over || aiSide === state.t || !state.cr[state.t] || !st.moves.some(function (m) { return m.drop; });
     $('eat').textContent = dropPiece ? 'Отмена' : '🥐 Съесть круассан';

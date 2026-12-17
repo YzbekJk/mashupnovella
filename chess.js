@@ -3,11 +3,14 @@
   'use strict';
   var N_OFF = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
   var K_OFF = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+  var Z_OFF = [[-4,-3],[-4,3],[4,-3],[4,3],[-3,-4],[-3,4],[3,-4],[3,4]]; // зебра: 4 в одну сторону, 3 в другую
   var B_DIR = [[-1,-1],[-1,1],[1,-1],[1,1]], R_DIR = [[-1,0],[1,0],[0,-1],[0,1]];
   var opp = function (c) { return c === 'w' ? 'b' : 'w'; };
 
   function start() {
-    return fromFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+    var s = fromFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+    s.b[62] = 'wZ'; s.b[6] = 'bZ'; // правые кони (линия g) — зебры
+    return s;
   }
   function fromFEN(fen) {
     var p = fen.split(' '), b = [], i, ch;
@@ -39,6 +42,8 @@
       if (rr >= 0 && rr < 8 && ff >= 0 && ff < 8 && b[rr * 8 + ff] === by + 'N') return true;
       o = K_OFF[i]; rr = r + o[0]; ff = f + o[1];
       if (rr >= 0 && rr < 8 && ff >= 0 && ff < 8 && b[rr * 8 + ff] === by + 'K') return true;
+      o = Z_OFF[i]; rr = r + o[0]; ff = f + o[1];
+      if (rr >= 0 && rr < 8 && ff >= 0 && ff < 8 && b[rr * 8 + ff] === by + 'Z') return true;
     }
     for (i = 0; i < 4; i++) {
       for (d = 0; d < 2; d++) {
@@ -78,8 +83,8 @@
           if (b[t] && b[t][0] === en) add(t);
           else if (t === s.ep && !b[t]) add(t, true);
         }
-      } else if (p[1] === 'N' || p[1] === 'K') {
-        var offs = p[1] === 'N' ? N_OFF : K_OFF;
+      } else if (p[1] === 'N' || p[1] === 'K' || p[1] === 'Z') {
+        var offs = p[1] === 'N' ? N_OFF : p[1] === 'Z' ? Z_OFF : K_OFF;
         for (i = 0; i < 8; i++) {
           o = offs[i]; rr = r + o[0]; ff = f + o[1];
           if (rr < 0 || rr > 7 || ff < 0 || ff > 7) continue;
@@ -194,7 +199,7 @@
   }
 
   // ---------- Простой ИИ ----------
-  var VAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 0 };
+  var VAL = { P: 100, Z: 250, N: 320, B: 330, R: 500, Q: 900, K: 0 };
   function evaluate(s) { // с точки зрения того, чей ход
     var sc = 0, i, p, r, f, v, center;
     for (i = 0; i < 64; i++) {
