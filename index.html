@@ -57,7 +57,7 @@ button.b:active{background:#4a3370}
     <button class="b" id="flip">Повернуть</button>
   </div>
 </div>
-<script src="chess.js?v=2"></script>
+<script src="chess.js?v=3"></script>
 <script>
 (function () {
   var C = Chess, $ = function (id) { return document.getElementById(id); };
@@ -110,6 +110,8 @@ button.b:active{background:#4a3370}
     $('status').className = st.over ? 'over' : '';
     $('undo').disabled = !hist.length || thinking;
     $('cro').textContent = '🥐 Белые: ' + state.cr.w + ' · Чёрные: ' + state.cr.b;
+    $('cro').style.visibility = state.cr.w || state.cr.b ? 'visible' : 'hidden';
+    $('eat').hidden = !state.cr[state.t] || aiSide === state.t;
     $('eat').disabled = thinking || st.over || aiSide === state.t || !state.cr[state.t] || !st.moves.some(function (m) { return m.drop; });
     $('eat').textContent = dropPiece ? 'Отмена' : '🥐 Съесть круассан';
     var pr = $('promo');
